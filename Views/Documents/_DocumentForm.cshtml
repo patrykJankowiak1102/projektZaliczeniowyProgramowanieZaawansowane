@@ -1,0 +1,63 @@
+@model DocumentUpsertViewModel
+
+<form method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Number" class="form-label"></label>
+        <input asp-for="Number" class="form-control" />
+        <span asp-validation-for="Number" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label asp-for="ReceivedDate" class="form-label"></label>
+            <input asp-for="ReceivedDate" type="date" class="form-control" />
+            <span asp-validation-for="ReceivedDate" class="text-danger"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="SenderId" class="form-label"></label>
+            <select asp-for="SenderId" class="form-select" asp-items="@(new SelectList(Model.Senders, "Id", "Name"))"></select>
+            <span asp-validation-for="SenderId" class="text-danger"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="CaseId" class="form-label"></label>
+            <select asp-for="CaseId" class="form-select" asp-items="@(new SelectList(Model.Cases, "Id", "Name"))"></select>
+            <span asp-validation-for="CaseId" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label asp-for="AssignedEmployeeId" class="form-label"></label>
+            <select asp-for="AssignedEmployeeId" class="form-select" asp-items="@(new SelectList(Model.Employees, "Id", "Name"))">
+                <option value="">Brak przypisania</option>
+            </select>
+        </div>
+        <div class="col-md-4 mb-3 form-check mt-4">
+            <input asp-for="IsResolved" class="form-check-input" />
+            <label asp-for="IsResolved" class="form-check-label"></label>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="ResolvedDate" class="form-label"></label>
+            <input asp-for="ResolvedDate" type="date" class="form-control" />
+            <span asp-validation-for="ResolvedDate" class="text-danger"></span>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Zapisz</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
+</form>

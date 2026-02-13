@@ -1,0 +1,27 @@
+@model IReadOnlyList<EmployeeListItemViewModel>
+@{
+    ViewData["Title"] = "Pracownicy";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Pracownicy</h1>
+    <a class="btn btn-primary" asp-action="Create">Dodaj pracownika</a>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Imię i nazwisko</th>
+            <th>Email</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.FullName</td>
+                <td>@item.Email</td>
+            </tr>
+        }
+    </tbody>
+</table>

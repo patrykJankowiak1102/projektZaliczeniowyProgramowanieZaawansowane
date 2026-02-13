@@ -1,0 +1,14 @@
+@model DocumentDetailsViewModel
+@{
+    ViewData["Title"] = "Usuń dokument";
+}
+
+<h1>Usuń dokument</h1>
+<p>Czy na pewno chcesz usunąć dokument <strong>@Model.Number - @Model.Name</strong>?</p>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Usuń</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
+</form>

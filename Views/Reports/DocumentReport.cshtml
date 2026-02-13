@@ -1,0 +1,65 @@
+@model DocumentListViewModel
+@{
+    ViewData["Title"] = ViewData["Title"] ?? "Raport";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <input name="Phrase" value="@Model.Filters.Phrase" class="form-control" placeholder="Numer lub nazwa" />
+    </div>
+    <div class="col-md-2">
+        <select name="CaseId" class="form-select">
+            <option value="">Wszystkie sprawy</option>
+            @foreach (var item in Model.Cases)
+            {
+                <option value="@item.Id" selected="@(Model.Filters.CaseId == item.Id)">@item.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="AssignedEmployeeId" class="form-select">
+            <option value="">Wszyscy pracownicy</option>
+            @foreach (var item in Model.Employees)
+            {
+                <option value="@item.Id" selected="@(Model.Filters.AssignedEmployeeId == item.Id)">@item.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2"><input type="date" name="ReceivedFrom" value="@Model.Filters.ReceivedFrom?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2"><input type="date" name="ReceivedTo" value="@Model.Filters.ReceivedTo?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-1">
+        <button type="submit" class="btn btn-secondary">Filtruj</button>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Numer</th>
+            <th>Nazwa</th>
+            <th>Nadawca</th>
+            <th>Sprawa</th>
+            <th>Pracownik</th>
+            <th>Data wpływu</th>
+            <th>Status</th>
+            <th>Data załatwienia</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.PagedDocuments.Items)
+        {
+            <tr>
+                <td>@item.Number</td>
+                <td>@item.Name</td>
+                <td>@item.SenderName</td>
+                <td>@item.CaseTitle</td>
+                <td>@(item.AssignedEmployeeName ?? "-")</td>
+                <td>@item.ReceivedDate.ToString("yyyy-MM-dd")</td>
+                <td>@(item.IsResolved ? "Załatwiony" : "Niezałatwiony")</td>
+                <td>@(item.ResolvedDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+            </tr>
+        }
+    </tbody>
+</table>

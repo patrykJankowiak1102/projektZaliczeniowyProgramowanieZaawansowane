@@ -1,0 +1,100 @@
+@model DocumentListViewModel
+@{
+    ViewData["Title"] = "Dokumenty";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Dokumenty</h1>
+    @if (User.IsInRole("Admin"))
+    {
+        <a class="btn btn-primary" asp-action="Create">Dodaj dokument</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <input name="Phrase" value="@Model.Filters.Phrase" class="form-control" placeholder="Numer lub nazwa" />
+    </div>
+    <div class="col-md-2">
+        <select name="CaseId" class="form-select">
+            <option value="">Wszystkie sprawy</option>
+            @foreach (var item in Model.Cases)
+            {
+                <option value="@item.Id" selected="@(Model.Filters.CaseId == item.Id)">@item.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="AssignedEmployeeId" class="form-select">
+            <option value="">Wszyscy pracownicy</option>
+            @foreach (var item in Model.Employees)
+            {
+                <option value="@item.Id" selected="@(Model.Filters.AssignedEmployeeId == item.Id)">@item.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="IsResolved" class="form-select">
+            <option value="">Wszystkie statusy</option>
+            <option value="true" selected="@(Model.Filters.IsResolved == true)">Załatwione</option>
+            <option value="false" selected="@(Model.Filters.IsResolved == false)">Niezałatwione</option>
+        </select>
+    </div>
+    <div class="col-md-2"><input type="date" name="ReceivedFrom" value="@Model.Filters.ReceivedFrom?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2"><input type="date" name="ReceivedTo" value="@Model.Filters.ReceivedTo?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-secondary">Filtruj</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th><a asp-action="Index" asp-route-sortBy="number" asp-route-sortDir="@(Model.SortBy == "number" && Model.SortDir == "asc" ? "desc" : "asc")">Numer</a></th>
+            <th><a asp-action="Index" asp-route-sortBy="name" asp-route-sortDir="@(Model.SortBy == "name" && Model.SortDir == "asc" ? "desc" : "asc")">Nazwa</a></th>
+            <th><a asp-action="Index" asp-route-sortBy="sender" asp-route-sortDir="@(Model.SortBy == "sender" && Model.SortDir == "asc" ? "desc" : "asc")">Nadawca</a></th>
+            <th><a asp-action="Index" asp-route-sortBy="case" asp-route-sortDir="@(Model.SortBy == "case" && Model.SortDir == "asc" ? "desc" : "asc")">Sprawa</a></th>
+            <th>Pracownik</th>
+            <th><a asp-action="Index" asp-route-sortBy="receivedDate" asp-route-sortDir="@(Model.SortBy == "receivedDate" && Model.SortDir == "asc" ? "desc" : "asc")">Data wpływu</a></th>
+            <th><a asp-action="Index" asp-route-sortBy="status" asp-route-sortDir="@(Model.SortBy == "status" && Model.SortDir == "asc" ? "desc" : "asc")">Status</a></th>
+            <th>Akcje</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.PagedDocuments.Items)
+        {
+            <tr>
+                <td>@item.Number</td>
+                <td>@item.Name</td>
+                <td>@item.SenderName</td>
+                <td>@item.CaseTitle</td>
+                <td>@(item.AssignedEmployeeName ?? "-")</td>
+                <td>@item.ReceivedDate.ToString("yyyy-MM-dd")</td>
+                <td>@(item.IsResolved ? "Załatwiony" : "Niezałatwiony")</td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Szczegóły</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Edytuj</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Usuń</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.PagedDocuments.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (var i = 1; i <= Model.PagedDocuments.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.PagedDocuments.PageNumber ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-sortBy="@Model.SortBy" asp-route-sortDir="@Model.SortDir" asp-route-Phrase="@Model.Filters.Phrase" asp-route-CaseId="@Model.Filters.CaseId" asp-route-AssignedEmployeeId="@Model.Filters.AssignedEmployeeId" asp-route-IsResolved="@Model.Filters.IsResolved" asp-route-ReceivedFrom="@Model.Filters.ReceivedFrom?.ToString("yyyy-MM-dd")" asp-route-ReceivedTo="@Model.Filters.ReceivedTo?.ToString("yyyy-MM-dd")">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

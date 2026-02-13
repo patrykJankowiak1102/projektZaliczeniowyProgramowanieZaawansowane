@@ -1,0 +1,63 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1>Dashboard</h1>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Dokumenty załatwione</h5>
+                <p class="display-6">@Model.ResolvedCount</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Dokumenty niezałatwione</h5>
+                <p class="display-6">@Model.UnresolvedCount</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>Top 5 spraw (liczba dokumentów)</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Sprawa</th>
+            <th>Liczba dokumentów</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.TopCases)
+        {
+            <tr>
+                <td>@item.CaseTitle</td>
+                <td>@item.DocumentsCount</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h3>Liczba dokumentów per pracownik</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Pracownik</th>
+            <th>Liczba dokumentów</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.DocumentsPerEmployee)
+        {
+            <tr>
+                <td>@item.EmployeeName</td>
+                <td>@item.DocumentsCount</td>
+            </tr>
+        }
+    </tbody>
+</table>

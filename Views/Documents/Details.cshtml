@@ -1,0 +1,42 @@
+@model DocumentDetailsViewModel
+@{
+    ViewData["Title"] = "Szczegóły dokumentu";
+}
+
+<h1>Szczegóły dokumentu</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Numer</dt><dd class="col-sm-9">@Model.Number</dd>
+    <dt class="col-sm-3">Nazwa</dt><dd class="col-sm-9">@Model.Name</dd>
+    <dt class="col-sm-3">Opis</dt><dd class="col-sm-9">@Model.Description</dd>
+    <dt class="col-sm-3">Data wpływu</dt><dd class="col-sm-9">@Model.ReceivedDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">Nadawca</dt><dd class="col-sm-9">@Model.SenderName</dd>
+    <dt class="col-sm-3">Sprawa</dt><dd class="col-sm-9">@Model.CaseTitle</dd>
+    <dt class="col-sm-3">Pracownik</dt><dd class="col-sm-9">@(Model.AssignedEmployeeName ?? "-")</dd>
+    <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@(Model.IsResolved ? "Załatwiony" : "Niezałatwiony")</dd>
+    <dt class="col-sm-3">Data załatwienia</dt><dd class="col-sm-9">@(Model.ResolvedDate?.ToString("yyyy-MM-dd") ?? "-")</dd>
+</dl>
+
+@if (!Model.IsResolved)
+{
+    <form asp-action="MarkResolved" method="post" class="mb-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="row">
+            <div class="col-md-3">
+                <input type="date" name="resolvedDate" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-success">Oznacz jako załatwiony</button>
+            </div>
+        </div>
+    </form>
+}
+
+<div>
+    @if (User.IsInRole("Admin"))
+    {
+        <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edytuj</a>
+    }
+    <a class="btn btn-outline-secondary" asp-action="Index">Powrót</a>
+</div>

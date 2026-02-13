@@ -1,0 +1,11 @@
+@model DocumentUpsertViewModel
+@{
+    ViewData["Title"] = "Edytuj dokument";
+}
+
+<h1>Edytuj dokument</h1>
+<partial name="_DocumentForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

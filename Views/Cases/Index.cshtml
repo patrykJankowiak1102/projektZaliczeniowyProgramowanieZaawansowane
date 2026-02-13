@@ -1,0 +1,64 @@
+@model CaseListViewModel
+@{
+    ViewData["Title"] = "Sprawy";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Sprawy</h1>
+    @if (User.IsInRole("Admin"))
+    {
+        <a class="btn btn-primary" asp-action="Create">Dodaj sprawę</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input name="phrase" value="@Model.Phrase" class="form-control" placeholder="Szukaj po tytule" />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-secondary">Szukaj</button>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th><a asp-action="Index" asp-route-sortBy="title" asp-route-sortDir="@(Model.SortBy == "title" && Model.SortDir == "asc" ? "desc" : "asc")">Tytuł</a></th>
+            <th><a asp-action="Index" asp-route-sortBy="status" asp-route-sortDir="@(Model.SortBy == "status" && Model.SortDir == "asc" ? "desc" : "asc")">Status</a></th>
+            <th><a asp-action="Index" asp-route-sortBy="createdAt" asp-route-sortDir="@(Model.SortBy == "createdAt" && Model.SortDir == "asc" ? "desc" : "asc")">Utworzono</a></th>
+            <th><a asp-action="Index" asp-route-sortBy="documents" asp-route-sortDir="@(Model.SortBy == "documents" && Model.SortDir == "asc" ? "desc" : "asc")">Liczba dokumentów</a></th>
+            <th>Akcje</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.PagedCases.Items)
+        {
+            <tr>
+                <td>@item.Title</td>
+                <td>@item.Status</td>
+                <td>@item.CreatedAt.ToString("yyyy-MM-dd")</td>
+                <td>@item.DocumentsCount</td>
+                <td>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Edytuj</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.PagedCases.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (var i = 1; i <= Model.PagedCases.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.PagedCases.PageNumber ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-sortBy="@Model.SortBy" asp-route-sortDir="@Model.SortDir" asp-route-phrase="@Model.Phrase">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
